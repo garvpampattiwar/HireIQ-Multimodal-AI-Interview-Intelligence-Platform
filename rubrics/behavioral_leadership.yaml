@@ -1,0 +1,33 @@
+slug: behavioral_leadership
+name: Behavioral & Engineering Collaboration Rubric
+question_type: behavioral
+version: 1
+description: Evaluates structured storytelling, ownership, collaboration, and measurable outcomes strictly from answer content.
+thresholds:
+  proceed: 75
+  hold: 50
+criteria:
+  - key: situation_and_context
+    name: Context & Clarity
+    weight: 0.20
+    description: Clearly frames the situation, constraints, stakeholders, and stakes using a structured format such as STAR.
+    strong_example: States the incident scope, affected users, team constraints, and competing priorities concisely.
+    weak_example: Speaks only in hypotheticals or omits the actual problem being solved.
+  - key: ownership_and_action
+    name: Ownership & Execution
+    weight: 0.35
+    description: Explains specific personal actions taken, decisions made, and how obstacles were resolved.
+    strong_example: Clearly distinguishes own actions from team actions, explains prioritization and communication steps.
+    weak_example: Uses only vague "we" statements with no concrete individual contribution.
+  - key: collaboration_and_empathy
+    name: Collaboration & Conflict Resolution
+    weight: 0.20
+    description: Demonstrates constructive listening, alignment across stakeholders, and blameless learning.
+    strong_example: Describes soliciting feedback, incorporating dissenting concerns, and sharing post-mortem actions.
+    weak_example: Blames teammates or ignores opposing viewpoints entirely.
+  - key: outcome_and_reflection
+    name: Measurable Impact & Learning
+    weight: 0.25
+    description: Reports tangible results and what the candidate changed or learned for future work.
+    strong_example: Quantifies outcome (latency drop, reduced incidents, delivery timeline) and describes a lasting process change.
+    weak_example: Ends without explaining the outcome or any takeaway.

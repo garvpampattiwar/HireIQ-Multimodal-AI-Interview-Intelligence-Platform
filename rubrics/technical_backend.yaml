@@ -1,0 +1,33 @@
+slug: technical_backend
+name: Technical Backend Engineering Rubric
+question_type: technical
+version: 1
+description: Evaluates core technical accuracy, architectural depth, tradeoff reasoning, and clarity strictly from answer content.
+thresholds:
+  proceed: 75
+  hold: 50
+criteria:
+  - key: technical_accuracy
+    name: Technical Accuracy
+    weight: 0.35
+    description: Correctness of algorithms, APIs, database behavior, concurrency, and system fundamentals.
+    strong_example: Clearly distinguishes read replicas from sharding, notes replication lag, idempotency keys, and concrete failure handling.
+    weak_example: Conflates caching with durability or gives factually incorrect statements about transactions or HTTP semantics.
+  - key: depth_and_tradeoffs
+    name: Depth & Tradeoff Reasoning
+    weight: 0.30
+    description: Explains why an approach fits the constraints, mentioning alternatives, bottlenecks, latency, or cost tradeoffs.
+    strong_example: Compares synchronous vs queue-based async processing, discusses backpressure, retry semantics, and monitoring.
+    weak_example: Names buzzwords without explaining how components interact or when the solution breaks down.
+  - key: problem_solving_structure
+    name: Problem-Solving Structure
+    weight: 0.20
+    description: Organizes the answer logically from requirements to design, edge cases, and validation.
+    strong_example: Clarifies constraints first, outlines data flow step by step, handles edge cases, and mentions verification tests.
+    weak_example: Jumps randomly between ideas without establishing the problem or solution boundaries.
+  - key: communication_clarity
+    name: Content Clarity & Precision
+    weight: 0.15
+    description: Uses precise technical terminology and states concrete details (evaluate substance only, never accent or filler words).
+    strong_example: Uses exact concepts cleanly so a peer engineer could implement the design directly from the explanation.
+    weak_example: Overly vague phrasing that leaves core mechanics ambiguous.
