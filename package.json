@@ -1,0 +1,13 @@
+{
+  "name": "hireiq-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "dev:backend": "python -m uvicorn app.main:app --app-dir backend --reload --port 8000"
+  }
+}
