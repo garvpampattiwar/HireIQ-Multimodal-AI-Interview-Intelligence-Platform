@@ -49,6 +49,18 @@ export default function CandidateDetailPage() {
     }
   };
 
+  const retryEvaluation = async (responseId: string) => {
+    setError('');
+    try {
+      await apiRequest(`/sessions/${sessionId}/responses/${responseId}/retry`, {
+        method: 'POST',
+      });
+      window.setTimeout(load, 800);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Retry evaluation failed');
+    }
+  };
+
   if (error && !detail) {
     return (
       <Layout variant="manager">
@@ -140,6 +152,15 @@ export default function CandidateDetailPage() {
                 <span className="mono" style={{ color: 'var(--cyan)', fontWeight: 700 }}>
                   {resp.evaluation.normalized_score.toFixed(1)} / 100
                 </span>
+              )}
+              {resp.transcript_text && (resp.status === 'manual_review' || resp.evaluation?.validation_status === 'manual_review') && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => retryEvaluation(resp.id)}
+                >
+                  Retry LLM Score
+                </button>
               )}
               <button
                 type="button"

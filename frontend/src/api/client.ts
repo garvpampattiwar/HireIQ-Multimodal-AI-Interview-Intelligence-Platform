@@ -50,12 +50,14 @@ export async function apiRequest<T>(
   });
 
   if (!res.ok) {
-    let detail = `HTTP ${res.status}`;
+    let detail = res.status >= 500
+      ? `Server error (HTTP ${res.status}). Check that the FastAPI backend is running on port 8000.`
+      : `HTTP ${res.status}`;
     try {
       const data = await res.json();
       detail = data.detail || detail;
     } catch {
-      // keep status text
+      // keep friendly status message
     }
     throw new ApiError(res.status, detail);
   }

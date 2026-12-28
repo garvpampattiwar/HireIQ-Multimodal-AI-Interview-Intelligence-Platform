@@ -289,12 +289,32 @@ def execute_answer_pipeline(
                 duration_ms=int((time.perf_counter() - t_start) * 1000),
                 message=f"Transcribed {normalized.duration_sec:.1f}s into {len(tr.segments)} segments; audio scheduled for deletion",
             )
-        finally:
+            # Mark deleted right after successful transcription
             if delete_audio_on_exit:
                 for p in temp_paths_to_clean:
                     audio_store.delete(p)
                 resp.audio_deleted_at = datetime.now(timezone.utc)
                 db.commit()
+        except Exception as exc:
+            resp.error_code = type(exc).__name__
+            resp.status = "failed"
+            db.commit()
+            record_pipeline_event(
+                db,
+                session_id=sess.id,
+                response_id=resp.id,
+                stage="TRANSCRIBE",
+                status="failed",
+                celery_task_id=task_id,
+                duration_ms=int((time.perf_counter() - t_start) * 1000),
+                message=f"Transcription failed ({type(exc).__name__}): {str(exc)[:180]}",
+            )
+            if delete_audio_on_exit:
+                for p in temp_paths_to_clean:
+                    audio_store.delete(p)
+                resp.audio_deleted_at = datetime.now(timezone.utc)
+                db.commit()
+            raise
 
         # --- Stage 2: ANALYZE (informational only) ---
         a_start = time.perf_counter()
@@ -506,12 +526,12 @@ if celery_app is not None:
         max_r = get_settings().whisper_max_retries
         will_retry = self.request.retries < max_r
         try:
-            # Keep temp audio until final attempt or transcription success!
+            # Keep temp audio until final attempt or transcription success so retries can reuse it!
             return execute_answer_pipeline(
                 response_id=response_id,
                 audio_key=audio_key,
                 task_id=self.request.id,
-                delete_audio_on_exit=True,
+                delete_audio_on_exit=(not will_retry),
             )
         except Exception as exc:
             logger.warning(

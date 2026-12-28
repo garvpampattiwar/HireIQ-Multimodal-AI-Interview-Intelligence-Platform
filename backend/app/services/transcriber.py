@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import get_settings
+from app.services.audio_processor import ensure_ffmpeg_on_path
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,7 @@ def transcribe_chunks(chunk_paths: list[Path], chunk_duration_ms: int | None = N
     timestamped segments with offset adjustment.
     """
     settings = get_settings()
+    ensure_ffmpeg_on_path()
     model = load_whisper_model()
     chunk_offset_sec = (chunk_duration_ms or settings.audio_chunk_duration_ms) / 1000.0
     use_fp16 = (_WHISPER_DEVICE == "cuda")

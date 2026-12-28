@@ -16,6 +16,13 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Ensure FFmpeg (system or bundled imageio-ffmpeg) is on PATH before audio tasks run
+    try:
+        from app.services.audio_processor import ensure_ffmpeg_on_path
+
+        ensure_ffmpeg_on_path()
+    except Exception:
+        pass
     # Ensure schema exists for local dev; in Docker Compose Alembic runs first.
     if settings.env != "production":
         Base.metadata.create_all(bind=engine)

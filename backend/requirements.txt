@@ -23,6 +23,7 @@ redis>=5.1.0
 
 # Audio & Speech-to-Text
 pydub>=0.25.1
+imageio-ffmpeg>=0.5.1
 openai-whisper>=20240930
 torch>=2.4.0
 

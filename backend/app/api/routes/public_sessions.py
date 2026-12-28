@@ -233,19 +233,20 @@ def complete_public_session(
         .count()
     )
     if pending == 0:
+        def _gen_report_bg(sid: UUID) -> None:
+            from app.core.database import SessionLocal
+            bg_db = SessionLocal()
+            try:
+                execute_report_generation(bg_db, sid)
+            finally:
+                bg_db.close()
+
         if generate_report_task is not None and not settings.celery_task_always_eager:
             try:
                 generate_report_task.delay(str(sess.id))
             except Exception:
-                background_tasks.add_task(execute_report_generation, db, sess.id)
+                background_tasks.add_task(_gen_report_bg, sess.id)
         else:
-            def _gen_report_bg(sid: UUID) -> None:
-                from app.core.database import SessionLocal
-                bg_db = SessionLocal()
-                try:
-                    execute_report_generation(bg_db, sid)
-                finally:
-                    bg_db.close()
             background_tasks.add_task(_gen_report_bg, sess.id)
 
     return {"session_id": str(sess.id), "status": sess.status, "pending_answers": pending}

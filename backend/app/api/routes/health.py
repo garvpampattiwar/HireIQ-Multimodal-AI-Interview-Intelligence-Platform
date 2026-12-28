@@ -1,3 +1,6 @@
+import socket
+from urllib.parse import urlparse
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -10,6 +13,24 @@ from app.workers.celery_app import celery_app
 router = APIRouter(tags=["health"])
 
 
+def _check_redis_fast(redis_url: str, timeout_sec: float = 0.1) -> bool:
+    """Non-blocking Redis ping with tight timeout so /health stays well under 300ms."""
+    try:
+        parsed = urlparse(redis_url)
+        host = parsed.hostname or "127.0.0.1"
+        if host == "localhost":
+            host = "127.0.0.1"
+        port = parsed.port or 6379
+        with socket.create_connection((host, port), timeout=timeout_sec):
+            pass
+        import redis  # type: ignore
+
+        r = redis.from_url(redis_url, socket_connect_timeout=timeout_sec, socket_timeout=timeout_sec)
+        return bool(r.ping())
+    except Exception:
+        return False
+
+
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)) -> dict:
     settings = get_settings()
@@ -20,14 +41,7 @@ def health_check(db: Session = Depends(get_db)) -> dict:
     except Exception:
         db_ok = False
 
-    redis_ok = False
-    try:
-        import redis  # type: ignore
-
-        r = redis.from_url(settings.redis_url, socket_connect_timeout=1, socket_timeout=1)
-        redis_ok = bool(r.ping())
-    except Exception:
-        redis_ok = False
+    redis_ok = _check_redis_fast(settings.redis_url)
 
     return {
         "status": "ok" if db_ok else "degraded",

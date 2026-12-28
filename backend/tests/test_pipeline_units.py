@@ -78,6 +78,8 @@ def test_nlp_enrichment_informational_only():
     )
     assert len(out["keywords"]) > 0
     assert out["sentiment"]["informational_only"] is True
+    assert out["sentiment"]["available"] is True
+    assert out["sentiment"]["compound"] is not None
     assert out["confidence"]["informational_only"] is True
     assert out["confidence"]["filler_count"] >= 2
     assert out["confidence"]["long_pause_count"] == 1
@@ -226,3 +228,28 @@ def test_log_redaction():
     assert safe["api_key"] == "[REDACTED]"
     assert safe["latency_ms"] == 42
     assert "[REDACTED_KEY]" in redact_text("leak sk-abcdefghijklmnop")
+
+
+def test_audio_processor_decodes_non_wav_via_ffmpeg(tmp_path: Path):
+    """Ensure PyDub+FFmpeg decodes browser-like formats (webm) without needing ffprobe."""
+    import subprocess
+    from app.services.audio_processor import check_ffmpeg_available, ensure_ffmpeg_on_path
+
+    ffmpeg_bin = ensure_ffmpeg_on_path()
+    assert check_ffmpeg_available() is True
+    assert ffmpeg_bin is not None
+
+    wav_in = _make_sine_wav(tmp_path / "src.wav", duration_sec=1.0)
+    webm_out = tmp_path / "browser_clip.webm"
+    proc = subprocess.run(
+        [ffmpeg_bin, "-y", "-loglevel", "error", "-i", str(wav_in), "-c:a", "libopus", str(webm_out)],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert webm_out.exists() and webm_out.stat().st_size > 0
+
+    normalized = normalize_and_chunk_audio(webm_out, chunk_duration_ms=5000, work_dir=tmp_path)
+    assert normalized.normalized_path.exists()
+    assert 0.8 <= normalized.duration_sec <= 1.2
+
